@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoxBox – F1 race strategy assistant</title>
+<meta name="description" content="Ask anything about Formula 1. Answers are checked against every race since 1950, with sources.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2316202A'/%3E%3Cpath d='M4 5h8M4 8h6M4 11h4' stroke='%23fff' stroke-width='1.6'/%3E%3Crect x='11' y='10' width='2' height='2' fill='%23C8102E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #EEF0F2; --panel: #FFFFFF; --ink: #16202A; --ink-2: #4E5966; --rule: #D3D9DF;
+  --kerb: #C8102E; --accent: #1F5FBF; --you: #E3E8EE; --code: #F4F6F8; --good: #1E7B46;
+  --focus: #1F5FBF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #1A1F25; --panel: #232A31; --ink: #E8ECEF; --ink-2: #A5B0BB; --rule: #38414B;
+    --accent: #8DB4F0; --you: #2E363F; --code: #1D2329; --good: #5CC08A; --focus: #8DB4F0;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 400 16px/1.55 "Barlow", system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+header.wrap { padding-top: 22px; padding-bottom: 18px; }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font: 700 34px/1 "Barlow Condensed", sans-serif; }
+.brand p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.kerb { height: 8px; background: repeating-linear-gradient(90deg, var(--kerb) 0 28px, #FFFFFF 28px 56px); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; padding-top: 24px; padding-bottom: 40px; align-items: start; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+/* conversation */
+.chat { background: var(--panel); border-radius: 10px; display: flex; flex-direction: column; min-height: 70vh; }
+.log { flex: 1; padding: 22px 24px 8px; overflow-y: auto; max-height: calc(100vh - 260px); }
+.turn { margin-bottom: 22px; }
+.who { font: 600 15px "Barlow Condensed", sans-serif; letter-spacing: .02em; color: var(--ink-2); margin-bottom: 3px; }
+.q { background: var(--you); border-radius: 8px; padding: 10px 14px; display: inline-block; max-width: 85%; }
+.a { max-width: 68ch; }
+.a p { margin: 0 0 10px; }
+.a ul { margin: 0 0 10px; padding-left: 20px; }
+.cite {
+  display: inline-block; font: 600 12px/1 "Barlow", sans-serif; padding: 3px 6px; margin: 0 1px;
+  border-radius: 4px; border: 1px solid var(--accent); color: var(--accent); background: none;
+  cursor: pointer; vertical-align: 1px;
+}
+.cite:hover { background: var(--accent); color: var(--panel); }
+.meta-line { font-size: 13px; color: var(--ink-2); margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.thinking { color: var(--ink-2); }
+.thinking::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+@media (prefers-reduced-motion: reduce) { .thinking::after { animation: none; content: "..."; } }
+.error { color: var(--kerb); }
+
+.empty h2 { font: 700 clamp(32px, 4.6vw, 48px)/1 "Barlow Condensed", sans-serif; margin: 6px 0 10px; max-width: 18ch; }
+.empty > p { color: var(--ink-2); margin: 0 0 18px; max-width: 60ch; }
+.examples { display: grid; gap: 8px; }
+.examples button {
+  text-align: left; font: 500 15px "Barlow", sans-serif; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; cursor: pointer;
+}
+.examples button:hover { border-color: var(--ink-2); }
+.notice { border-left: 4px solid var(--kerb); background: var(--surface); padding: 10px 14px; margin-bottom: 16px; font-size: 15px; }
+
+form { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+textarea {
+  flex: 1; resize: none; font: 400 16px/1.4 "Barlow", sans-serif; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; min-height: 46px; max-height: 140px;
+}
+.send { font: 600 15px "Barlow", sans-serif; border: 0; border-radius: 8px; padding: 0 18px; background: var(--ink); color: var(--panel); cursor: pointer; }
+.send:disabled { opacity: .5; cursor: not-allowed; }
+
+/* evidence panel */
+.evidence { background: var(--panel); border-radius: 10px; padding: 18px 20px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.evidence h3 { margin: 0 0 4px; font: 600 22px "Barlow Condensed", sans-serif; }
+.evidence > p { margin: 0 0 14px; font-size: 14px; color: var(--ink-2); }
+ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0 0 16px 34px; border-left: 2px solid var(--rule); margin-left: 11px; }
+ol.steps > li:last-child { border-left-color: transparent; }
+ol.steps > li::before {
+  content: counter(s); position: absolute; left: -12px; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ink); color: var(--panel); font: 600 12px/22px "Barlow", sans-serif; text-align: center;
+}
+.step-title { font-weight: 600; }
+.step-sub { font-size: 13px; color: var(--ink-2); }
+pre {
+  font: 400 12.5px/1.5 "IBM Plex Mono", ui-monospace, monospace; background: var(--code); border-radius: 6px;
+  padding: 8px 10px; margin: 6px 0; white-space: pre-wrap; word-break: break-word;
+}
+table.rows { border-collapse: collapse; font-size: 13px; margin: 6px 0; width: 100%; }
+table.rows th, table.rows td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--rule); }
+table.rows th { color: var(--ink-2); font-weight: 500; }
+.src { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+.src.hl { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.src b { display: block; margin-bottom: 4px; }
+.src .txt { color: var(--ink-2); }
+.err { color: var(--kerb); font-size: 13px; }
+footer { color: var(--ink-2); font-size: 13px; padding-bottom: 40px; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">
+    <h1>BoxBox</h1>
+    <p>Ask anything about Formula 1. Answers are checked against every race since 1950.</p>
+  </div>
+</header>
+<div class="kerb" aria-hidden="true"></div>
+
+<main class="wrap layout">
+  <section class="chat" aria-label="Conversation">
+    <div class="log" id="log" aria-live="polite"></div>
+    <form id="form">
+      <label for="q" class="sr" style="position:absolute;left:-9999px">Your question</label>
+      <textarea id="q" rows="1" maxlength="500" placeholder="Ask about a race, a driver, a season, or the next Grand Prix"></textarea>
+      <button class="send" id="send" type="submit">Ask</button>
+    </form>
+  </section>
+
+  <aside class="evidence" id="evidence" aria-label="How the answer was made">
+    <h3>How it got the answer</h3>
+    <p>Each answer shows the database queries, race reports and model calls behind it. Click a source tag in an answer to jump to it.</p>
+    <div id="ev-body"><p class="step-sub">Ask a question to see the steps.</p></div>
+  </aside>
+</main>
+
+<footer class="wrap">
+  <p id="foot"></p>
+  <p>Data: Ergast/Jolpica F1 database (CC0) via TracingInsights. Independent project, not associated with Formula 1 or the FIA. <a href="/docs">API documentation</a></p>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const log = $("#log"), form = $("#form"), input = $("#q"), send = $("#send");
+let history = [], results = [], busy = false, llmReady = true;
+
+const TOOL_LABEL = { run_sql: "Queried the race database", search_race_reports: "Searched the race reports", predict_race: "Asked the PitWall prediction model" };
+
+async function init() {
+  const r = await fetch("/api/examples").then(r => r.json());
+  llmReady = r.llm_ready;
+  $("#foot").textContent = `Data through the ${r.data_through}.`;
+  log.innerHTML = `<div class="empty">
+    ${llmReady ? "" : `<div class="notice">The assistant isn't connected to a language model yet. ${esc(r.llm_error || "")}</div>`}
+    <h2>What do you want to know about F1?</h2>
+    <p>BoxBox looks things up before answering: it writes database queries, reads race reports, and asks the PitWall model for predictions. Try one of these:</p>
+    <div class="examples">${r.examples.map(e => `<button type="button">${esc(e)}</button>`).join("")}</div>
+  </div>`;
+  log.querySelectorAll(".examples button").forEach(b => b.addEventListener("click", () => ask(b.textContent)));
+}
+
+function renderAnswer(text, idx) {
+  // minimal markdown: paragraphs, bullet lists, **bold**; citations become buttons
+  const lines = esc(text).split(/\n/);
+  let html = "", inList = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (/^[-*] /.test(line)) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${line.slice(2)}</li>`; continue; }
+    if (inList) { html += "</ul>"; inList = false; }
+    if (line) html += `<p>${line}</p>`;
+  }
+  if (inList) html += "</ul>";
+  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  return html.replace(/\[(R\d+|SQL|PRED)\]/g, (m, id) =>
+    `<button type="button" class="cite" data-idx="${idx}" data-src="${id}" aria-label="Show source ${id}">${id === "SQL" ? "data" : id === "PRED" ? "model" : "report"}</button>`);
+}
+
+function addTurn(q) {
+  if (log.querySelector(".empty")) log.innerHTML = "";
+  const t = document.createElement("div");
+  t.className = "turn";
+  t.innerHTML = `<div class="who">You</div><div class="q">${esc(q)}</div>
+    <div style="margin-top:14px"><div class="who">BoxBox</div><div class="a thinking">Looking it up</div></div>`;
+  log.appendChild(t);
+  log.scrollTop = log.scrollHeight;
+  return t.querySelector(".a");
+}
+
+async function ask(q) {
+  q = q.trim();
+  if (!q || busy) return;
+  busy = true; send.disabled = true; input.value = "";
+  const slot = addTurn(q);
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, history }) });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.detail || `Request failed (${r.status})`);
+    const idx = results.push(body) - 1;
+    slot.classList.remove("thinking");
+    const tools = body.steps.filter(s => s.kind === "tool").length;
+    slot.innerHTML = renderAnswer(body.answer || "No answer came back. Try rephrasing the question.", idx) +
+      `<div class="meta-line"><span>${tools} lookup${tools === 1 ? "" : "s"}, ${(body.latency_ms / 1000).toFixed(1)}s</span>
+       <button type="button" class="linkish" data-show="${idx}">Show how</button></div>`;
+    slot.querySelectorAll(".cite").forEach(b => b.addEventListener("click", () => showEvidence(+b.dataset.idx, b.dataset.src)));
+    slot.querySelector("[data-show]").addEventListener("click", () => showEvidence(idx));
+    history.push({ role: "user", content: q }, { role: "assistant", content: body.answer });
+    showEvidence(idx);
+  } catch (e) {
+    slot.classList.remove("thinking");
+    slot.innerHTML = `<p class="error">${esc(e.message)}</p>`;
+  } finally {
+    busy = false; send.disabled = false; input.focus();
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+function rowsTable(cols, rows) {
+  if (!rows || !rows.length) return `<p class="step-sub">No rows.</p>`;
+  return `<table class="rows"><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${
+    rows.slice(0, 8).map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+
+function showEvidence(idx, focus) {
+  const r = results[idx];
+  const steps = r.steps.filter(s => s.kind === "tool");
+  let html = steps.length ? `<ol class="steps">${steps.map(s => {
+    let detail = "", out = {};
+    try { out = JSON.parse(s.output); } catch {}
+    if (s.error) detail = `<div class="err">${esc(s.error)}</div>`;
+    if (s.name === "run_sql") {
+      detail = `<pre>${esc(s.arguments.query)}</pre>` + (s.error ? detail : rowsTable(out.columns || [], out.rows));
+    } else if (s.name === "search_race_reports") {
+      detail = `<div class="step-sub">Searched for “${esc(s.arguments.query)}”${s.arguments.year ? ` in ${s.arguments.year}` : ""}</div>` +
+        (s.error ? detail : (out.reports || []).map(rep => `<div class="src ${focus === rep.id ? "hl" : ""}" id="src-${idx}-${rep.id}"><b>${esc(rep.title)}</b><span class="txt">${esc(rep.text)}</span></div>`).join(""));
+    } else if (s.name === "predict_race") {
+      detail = s.error ? detail : `<div class="src ${focus === "PRED" ? "hl" : ""}" id="src-${idx}-PRED"><b>${esc(out.race)}</b>${
+        rowsTable(["Driver", "Team", "Win chance"], (out.top || []).map(t => [t.driver, t.team, Math.round(t.win_probability * 100) + "%"]))}<span class="step-sub">${esc(out.source || "")}</span></div>`;
+    }
+    return `<li><div class="step-title">${TOOL_LABEL[s.name] || esc(s.name)}</div><div class="step-sub">${s.ms} ms</div>${detail}</li>`;
+  }).join("")}</ol>` : `<p class="step-sub">Answered without looking anything up.</p>`;
+  html += `<p class="step-sub" style="margin-top:8px">Model: ${esc(r.model)}. ${r.usage.prompt_tokens + r.usage.completion_tokens} tokens.</p>`;
+  $("#ev-body").innerHTML = html;
+  if (focus) {
+    const target = focus === "SQL" ? $("#ev-body pre") : document.getElementById(`src-${idx}-${focus}`);
+    if (target) target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+
+form.addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input.value); } });
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; });
+init();
+</script>
+</body>
+</html>

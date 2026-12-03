@@ -1,0 +1,185 @@
+{
+  "n_questions": 400,
+  "results": {
+    "bm25": {
+      "recall@1": 0.833,
+      "recall@5": 0.973,
+      "mrr": 0.893,
+      "recall@5_by_kind": {
+        "circuit + year": 1.0,
+        "city + year": 1.0,
+        "content only: climber": 0.978,
+        "content only: podium": 0.826,
+        "content only: retirement": 1.0,
+        "named race": 1.0,
+        "no year": 0.971,
+        "winner + country": 1.0
+      }
+    },
+    "bm25 + metadata filters": {
+      "recall@1": 0.833,
+      "recall@5": 0.973,
+      "mrr": 0.893,
+      "recall@5_by_kind": {
+        "circuit + year": 1.0,
+        "city + year": 1.0,
+        "content only: climber": 0.978,
+        "content only: podium": 0.826,
+        "content only: retirement": 1.0,
+        "named race": 1.0,
+        "no year": 0.971,
+        "winner + country": 1.0
+      }
+    },
+    "dense": {
+      "recall@1": 0.72,
+      "recall@5": 0.955,
+      "mrr": 0.814,
+      "recall@5_by_kind": {
+        "circuit + year": 1.0,
+        "city + year": 1.0,
+        "content only: climber": 0.87,
+        "content only: podium": 0.891,
+        "content only: retirement": 0.923,
+        "named race": 1.0,
+        "no year": 0.942,
+        "winner + country": 1.0
+      }
+    },
+    "dense + metadata filters": {
+      "recall@1": 0.735,
+      "recall@5": 0.958,
+      "mrr": 0.827,
+      "recall@5_by_kind": {
+        "circuit + year": 1.0,
+        "city + year": 1.0,
+        "content only: climber": 0.87,
+        "content only: podium": 0.891,
+        "content only: retirement": 0.949,
+        "named race": 1.0,
+        "no year": 0.942,
+        "winner + country": 1.0
+      }
+    },
+    "hybrid": {
+      "recall@1": 0.78,
+      "recall@5": 0.98,
+      "mrr": 0.863,
+      "recall@5_by_kind": {
+        "circuit + year": 1.0,
+        "city + year": 1.0,
+        "content only: climber": 0.957,
+        "content only: podium": 0.913,
+        "content only: retirement": 1.0,
+        "named race": 1.0,
+        "no year": 0.971,
+        "winner + country": 1.0
+      }
+    },
+    "hybrid + metadata filters": {
+      "recall@1": 0.795,
+      "recall@5": 0.975,
+      "mrr": 0.871,
+      "recall@5_by_kind": {
+        "circuit + year": 1.0,
+        "city + year": 1.0,
+        "content only: climber": 0.957,
+        "content only: podium": 0.87,
+        "content only: retirement": 1.0,
+        "named race": 1.0,
+        "no year": 0.971,
+        "winner + country": 1.0
+      }
+    }
+  },
+  "examples": [
+    {
+      "question": "What happened at the 2018 Bahrain Grand Prix?",
+      "kind": "named race",
+      "answer_id": "R990",
+      "accept": [
+        "R990"
+      ]
+    },
+    {
+      "question": "Who retired from the 2001 race at Autodromo Nazionale di Monza?",
+      "kind": "circuit + year",
+      "answer_id": "R155",
+      "accept": [
+        "R155"
+      ]
+    },
+    {
+      "question": "Which 2021 race did Daniel Ricciardo win ahead of Lando Norris and Valtteri Bottas?",
+      "kind": "content only: podium",
+      "answer_id": "R1065",
+      "accept": [
+        "R1065"
+      ]
+    },
+    {
+      "question": "In 2007, Jenson Button retired with suspension on lap 66. Which race was that?",
+      "kind": "content only: retirement",
+      "answer_id": "R50",
+      "accept": [
+        "R50"
+      ]
+    },
+    {
+      "question": "Tell me about Kimi R\u00e4ikk\u00f6nen's win in Spain in 2005.",
+      "kind": "winner + country",
+      "answer_id": "R75",
+      "accept": [
+        "R75"
+      ]
+    },
+    {
+      "question": "Summarise a race Michael Schumacher won at Circuit Gilles Villeneuve.",
+      "kind": "no year",
+      "answer_id": "R97",
+      "accept": [
+        "R97",
+        "R115",
+        "R131",
+        "R165",
+        "R197",
+        "R213",
+        "R262"
+      ]
+    },
+    {
+      "question": "Which 2020 race did Lewis Hamilton win ahead of Max Verstappen and Valtteri Bottas?",
+      "kind": "content only: podium",
+      "answer_id": "R1033",
+      "accept": [
+        "R1033",
+        "R1036"
+      ]
+    },
+    {
+      "question": "Which 2006 race did Fernando Alonso win ahead of Michael Schumacher and Kimi R\u00e4ikk\u00f6nen?",
+      "kind": "content only: podium",
+      "answer_id": "R60",
+      "accept": [
+        "R60",
+        "R61"
+      ]
+    },
+    {
+      "question": "Tell me about Fernando Alonso's win in Spain in 2012.",
+      "kind": "winner + country",
+      "answer_id": "R867",
+      "accept": [
+        "R867"
+      ]
+    },
+    {
+      "question": "Summarise a race Felipe Massa won at Circuit de Barcelona-Catalunya.",
+      "kind": "no year",
+      "answer_id": "R39",
+      "accept": [
+        "R39"
+      ]
+    }
+  ]
+}
