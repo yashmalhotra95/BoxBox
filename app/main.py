@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from boxbox import __version__, config, reports
 from boxbox.agent import Agent
-from boxbox.llm import HFChat, LLMError
+from boxbox.llm import LLMError, make_llm
 from boxbox.tools import Tools
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -27,7 +27,7 @@ _tools = Tools()
 _agent: Agent | None = None
 _llm_error: str | None = None
 try:
-    _agent = Agent(HFChat(), _tools, data_through=_latest["title"])
+    _agent = Agent(make_llm(), _tools, data_through=_latest["title"])
 except LLMError as e:          # app still serves the UI and explains what's missing
     _llm_error = str(e)
 

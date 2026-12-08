@@ -17,6 +17,11 @@ LLM_MODEL = os.getenv("LLM_MODEL", "Qwen/Qwen2.5-72B-Instruct")
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "auto")
 LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "60"))
 
+# Optional: any OpenAI-compatible provider instead of Hugging Face, e.g. Groq
+#   LLM_BASE_URL=https://api.groq.com/openai/v1  LLM_API_KEY=gsk_...  LLM_MODEL=openai/gpt-oss-120b
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "").rstrip("/")
+LLM_API_KEY = os.getenv("LLM_API_KEY")
+
 # Agent limits.
 MAX_STEPS = int(os.getenv("MAX_STEPS", "6"))
 MAX_SQL_ROWS = 50

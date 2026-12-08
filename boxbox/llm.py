@@ -97,6 +97,56 @@ class HFChat:
                         getattr(usage, "completion_tokens", 0) or 0)
 
 
+class OpenAICompatChat:
+    """Any provider with an OpenAI-style /chat/completions endpoint (Groq, Gemini,
+    OpenRouter, a local server...). Uses only the standard library."""
+
+    def __init__(self, base_url: str = config.LLM_BASE_URL, api_key: str | None = config.LLM_API_KEY,
+                 model: str = config.LLM_MODEL):
+        if not base_url or not api_key:
+            raise LLMError("Set LLM_BASE_URL and LLM_API_KEY to use an OpenAI-compatible provider.")
+        self.url = base_url.rstrip("/") + "/chat/completions"
+        self.api_key, self.model = api_key, model
+
+    def chat(self, messages: list[dict], tools: list[dict] | None = None,
+             max_tokens: int = 900) -> LLMReply:
+        import urllib.error
+        import urllib.request
+        body = {"model": self.model, "messages": messages, "max_tokens": max_tokens,
+                "temperature": 0.1}
+        if tools:
+            body.update(tools=tools, tool_choice="auto")
+        req = urllib.request.Request(
+            self.url, data=json.dumps(body).encode(), method="POST",
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}",
+                     "User-Agent": "boxbox/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=config.LLM_TIMEOUT_S) as r:
+                out = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")[:300]
+            raise LLMError(f"LLM request failed: {e.code} {detail}") from e
+        except Exception as e:
+            raise LLMError(f"LLM request failed: {e}") from e
+        msg = out["choices"][0]["message"]
+        calls = [ToolCall(tc.get("id") or f"call_{uuid.uuid4().hex[:8]}", tc["function"]["name"],
+                          _parse_args(tc["function"].get("arguments")))
+                 for tc in (msg.get("tool_calls") or [])]
+        content = msg.get("content") or ""
+        if not calls and tools:
+            calls = _inline_tool_calls(content)
+            if calls:
+                content = _INLINE_CALL.sub("", content).strip()
+        usage = out.get("usage") or {}
+        return LLMReply(content, calls, usage.get("prompt_tokens", 0) or 0,
+                        usage.get("completion_tokens", 0) or 0)
+
+
+def make_llm():
+    """OpenAI-compatible provider if LLM_BASE_URL is set, otherwise Hugging Face."""
+    return OpenAICompatChat() if config.LLM_BASE_URL else HFChat()
+
+
 class ScriptedLLM:
     """Returns pre-written replies in order. Used by tests and the offline demo."""
 

@@ -93,6 +93,14 @@ uvicorn app.main:app --port 7860       # open http://localhost:7860
 
 Settings (environment variables): `HF_TOKEN` (required for answers), `LLM_MODEL` (default `Qwen/Qwen2.5-72B-Instruct`), `PITWALL_URL` (enables predictions), `MAX_STEPS` (default 6).
 
+To use any OpenAI-compatible provider instead of Hugging Face (for example Groq, which has a free tier), set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`:
+
+```bash
+export LLM_BASE_URL=https://api.groq.com/openai/v1
+export LLM_API_KEY=gsk_...
+export LLM_MODEL=openai/gpt-oss-120b
+```
+
 ## Deploy to Hugging Face Spaces
 
 Create a Space with the **Docker** SDK and push this repo to it. In the Space settings add `HF_TOKEN` as a **secret** and `PITWALL_URL` as a **variable**. The image builds the database and search index while it is being built.

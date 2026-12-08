@@ -142,10 +142,10 @@ class Agent:
 
 def make_agent(llm=None, tools: Tools | None = None) -> Agent:
     from . import reports
-    from .llm import HFChat
+    from .llm import make_llm
     docs = reports.load()
     latest = max(docs, key=lambda d: d["date"])
-    return Agent(llm or HFChat(), tools or Tools(), data_through=latest["title"])
+    return Agent(llm or make_llm(), tools or Tools(), data_through=latest["title"])
 
 
 __all__ = ["Agent", "AgentResult", "LLMError", "make_agent"]
